@@ -35,7 +35,6 @@
     }
 
     ComposeButton.createButton();
-    ComposeButton.setupKeyboardShortcut();
     ComposeButton.instance.isInjected = true;
     // ComposeButton initialized
   }
@@ -48,7 +47,7 @@
     ComposeButton.instance.button = document.createElement('button');
     ComposeButton.instance.button.id = 'moltbook-compose-btn';
     ComposeButton.instance.button.innerHTML = '+';
-    ComposeButton.instance.button.title = 'Create new post (Ctrl+Shift+N)';
+    ComposeButton.instance.button.title = 'Create new post';
 
     // Add styles
     Object.assign(ComposeButton.instance.button.style, {
@@ -91,26 +90,6 @@
 
     // Insert into DOM
     document.body.appendChild(ComposeButton.instance.button);
-  }
-
-  /**
-   * Setup keyboard shortcut (Ctrl+Shift+N)
-   */
-  static setupKeyboardShortcut() {
-    document.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && e.key === 'N') {
-        e.preventDefault();
-        ComposeButton.openComposeModal();
-      }
-    });
-
-    // Listen for OPEN_COMPOSE_MODAL message from background/popup
-    chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-      if (request.type === 'OPEN_COMPOSE_MODAL') {
-        ComposeButton.openComposeModal();
-        sendResponse({ success: true });
-      }
-    });
   }
 
   /**
