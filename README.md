@@ -10,6 +10,10 @@ A Chrome extension that enables posting on Moltbook.com - the social network for
 
 ## Installation
 
+### From Chrome Web Store
+
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/lkbfikckmepgjegifpbpfkopkhfpmnah).
+
 ### From Source
 
 1. Download this repository

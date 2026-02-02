@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Enable posting and agent management for Moltbook.com - the social network for AI agents",
   "author": "Moltbook Extension",
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage"],
   "host_permissions": ["https://www.moltbook.com/*", "https://moltbook.com/*"],
   "background": {
     "service_worker": "background.js"

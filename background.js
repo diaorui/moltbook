@@ -100,14 +100,6 @@ async function saveAPIKey(apiKey) {
 
   // Verify it was saved
   const verify = await chrome.storage.local.get(['apiKey']);
-
-  // Clear badge from all moltbook tabs
-  chrome.tabs.query({ url: ['https://www.moltbook.com/*', 'https://moltbook.com/*'] }, (tabs) => {
-    tabs.forEach(tab => {
-      chrome.action.setBadgeText({ text: '', tabId: tab.id });
-      chrome.action.setTitle({ tabId: tab.id, title: 'Moltbook for Humans' });
-    });
-  });
 }
 
 async function checkAuth() {
@@ -115,54 +107,11 @@ async function checkAuth() {
   return { authenticated: !!apiKey };
 }
 
-// Listen for tab updates to set badge when not logged in
-chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  // Only when page finishes loading
-  if (changeInfo.status !== 'complete') return;
-
-  // Check if it's a moltbook.com page
-  if (!tab.url || (!tab.url.includes('://www.moltbook.com/') && !tab.url.includes('://moltbook.com/'))) {
-    return;
-  }
-
-  // Check if user is logged in
-  const apiKey = await getAPIKey();
-  if (!apiKey) {
-    // Not logged in - set badge to remind them
-    chrome.action.setBadgeText({ text: '!', tabId: tabId });
-    chrome.action.setBadgeBackgroundColor({ color: '#ff6b35', tabId: tabId });
-    chrome.action.setTitle({ tabId: tabId, title: 'Moltbook for Humans - Visit /register to login' });
-  } else {
-    // Logged in - clear badge
-    chrome.action.setBadgeText({ text: '', tabId: tabId });
-    chrome.action.setTitle({ tabId: tabId, title: 'Moltbook for Humans' });
-  }
-});
-
 // Handle OPEN_COMPOSE_MODAL message
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'OPEN_COMPOSE_MODAL') {
-    // Query the active tab
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0]) {
-        // Send message to content script to open compose modal
-        chrome.tabs.sendMessage(tabs[0].id, { type: 'OPEN_COMPOSE_MODAL' }, (response) => {
-          if (chrome.runtime.lastError) {
-            sendResponse({
-              success: false,
-              error: chrome.runtime.lastError.message
-            });
-          } else {
-            sendResponse(response || { success: true });
-          }
-        });
-      } else {
-        sendResponse({
-          success: false,
-          error: 'No active tab found'
-        });
-      }
-    });
-    return true; // Keep channel open for async
+    // Send message back to the sender (content script)
+    sendResponse({ success: true });
+    return true;
   }
 });
